@@ -581,7 +581,7 @@ and ~TAB~ to insert the selection, leaving ~RET~ strictly for newlines.
   :hook ((prog-mode . company-mode)
          (geiser-repl-mode . company-mode))
   :custom
-  (company-minimum-prefix-length 1)
+  (company-minimum-prefix-length 2)   ; don't pop up on single-letter names
   (company-idle-delay 0.0)
   (company-selection-wrap-around t)
   (company-tooltip-align-annotations t)
