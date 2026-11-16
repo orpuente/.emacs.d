@@ -308,16 +308,23 @@ Enables relative or absolute line numbers exclusively in programming buffers (~p
 ** Highlight comments
 Make comments more visible, they are important!
 #+begin_src emacs-lisp
-(set-face-attribute 'font-lock-comment-face nil
-                    :foreground "#FFDD00")
+(defun my/highlight-comments (&rest _)
+  "Give comments and docstrings a high-visibility color suited to the theme."
+  (let ((color (if (eq (frame-parameter nil 'background-mode) 'dark)
+                   "#FFDD00"     ; bright yellow for dark themes
+                 "#D13800")))    ; red orange for light themes
+    (set-face-attribute 'font-lock-comment-face nil
+                        :foreground color)
+    (set-face-attribute 'font-lock-comment-delimiter-face nil
+                        :foreground color)
+    (set-face-attribute 'font-lock-doc-face nil
+                        :inherit 'font-lock-comment-face
+                        :foreground 'unspecified
+                        :slant 'unspecified)))
 
-(set-face-attribute 'font-lock-comment-delimiter-face nil
-                    :foreground "#FFDD00")
-
-(set-face-attribute 'font-lock-doc-face nil
-                    :inherit 'font-lock-comment-face
-                    :foreground 'unspecified
-                    :slant 'unspecified)
+;; Apply now for the theme loaded at startup, and again on every theme change.
+(my/highlight-comments)
+(add-hook 'enable-theme-functions #'my/highlight-comments)
 #+end_src
 
 ** Highlight symbol at cursor (~idle-highlight~)
