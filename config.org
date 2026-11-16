@@ -986,6 +986,9 @@ Configure a PDF a reader that uses my emacs mode.
 #+begin_src emacs-lisp
 (use-package pdf-tools
   :ensure t
+  ;; `pdf-loader-install' comes from an autoload, which the async
+  ;; native-compiler process doesn't load; declare it to silence the warning.
+  :functions pdf-loader-install
   :init
   (pdf-loader-install)
   :hook
