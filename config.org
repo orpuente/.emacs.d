@@ -141,7 +141,8 @@ Translate ~C-i~ and ~C-[~ to super combinations (~s-i~ / ~s-[~) across newly cre
 
 #+begin_src emacs-lisp
 (defun my/translate-keys (&optional frame)
-  "Translate raw C-i, C-m, and C-[ sequences to avoid collisions with TAB, RET, and ESC."
+  "Translate raw C-i, C-m, and C-[ sequences.
+This avoids collisions with TAB, RET, and ESC."
   ;; Fix C-i -> TAB
   ;; (define-key input-decode-map [?\C-i] [C-i])
   ;; (define-key input-decode-map [?\S-\C-i] [C-S-i])
@@ -247,10 +248,9 @@ Ensure pressing ~q~ in help buffers completely kills the buffer instead of just 
 /Note: Uses ~define-advice~, the modern replacement for ~defadvice~./
 
 #+begin_src emacs-lisp
-(define-advice quit-window (:before (&optional kill window) always-kill)
+(define-advice quit-window (:around (orig-fn &optional kill window) always-kill)
   "Ensure `quit-window' always kills the buffer when called interactively."
-  (when (called-interactively-p 'interactive)
-    (setq kill t)))
+  (funcall orig-fn (or kill (called-interactively-p 'interactive)) window))
 #+end_src
 
 ** Suppress Compiler Warnings
@@ -619,6 +619,11 @@ Disables apostrophe auto-pairing to prevent issues with Lisp quote notation (~'~
 #+begin_src emacs-lisp
 (use-package smartparens
   :ensure t
+  ;; This is needed to avoid warnings when recompiling the `config.org' file.
+  :functions (sp-local-pair sp-transpose-sexp sp-kill-sexp sp-backward-kill-sexp
+              sp-forward-slurp-sexp sp-forward-barf-sexp
+              sp-backward-slurp-sexp sp-backward-barf-sexp
+              sp-unwrap-sexp sp-backward-unwrap-sexp)
   :hook (((prog-mode geiser-repl-mode racket-repl-mode sly-mrepl-mode) . smartparens-strict-mode))
   :config
   (require 'smartparens-config)
@@ -763,6 +768,7 @@ With prefix arg, search BACKWARD. Does not wrap."
 Configure the CL HyperSpec.
 
 #+begin_src emacs-lisp
+(defvar common-lisp-hyperspec-root)     ; defined by sly's hyperspec.el
 (setq browse-url-browser-function 'eww-browse-url
       common-lisp-hyperspec-root "file:///home/orpuente/.emacs.d/lisp/documentation/HyperSpec-7-0/HyperSpec/")
 #+end_src
@@ -770,12 +776,13 @@ Configure the CL HyperSpec.
 Add Sly, a modern slime replacement.
 
 #+begin_src emacs-lisp
+(defvar sly-mrepl-output-filter-functions) ; defined by sly-mrepl.el
 (defun enable-ansi-colors-in-sly-mrepl ()
   (add-to-list 'sly-mrepl-output-filter-functions 'ansi-color-apply))
 
 (use-package sly
   :ensure t
-  :hook ((sly-mrepl-mode-hook . enable-ansi-colors-in-sly-mrepl)))
+  :hook ((sly-mrepl-mode . enable-ansi-colors-in-sly-mrepl)))
 
 (use-package sly-live-examples
   :load-path "minor-modes"
@@ -830,8 +837,8 @@ Common LISP Shading Language.
 
 (use-package geiser
   :ensure t
-  :config (setq geiser-mode-start-repl-p t)
   :custom
+  (geiser-mode-start-repl-p t)
   (geiser-active-implementations '(chez mit racket))
   (geiser-default-implementation nil)
   (geiser-implementations-alist
@@ -986,8 +993,7 @@ Configure a PDF a reader that uses my emacs mode.
 #+begin_src emacs-lisp
 (use-package pdf-tools
   :ensure t
-  ;; `pdf-loader-install' comes from an autoload, which the async
-  ;; native-compiler process doesn't load; declare it to silence the warning.
+  ;; This is needed to avoid warnings when recompiling the `config.org' file.
   :functions pdf-loader-install
   :init
   (pdf-loader-install)
@@ -1022,8 +1028,9 @@ Standard editing shortcuts (~Select All~, ~Paste~, ~Undo~).
 ;; Fold code
 (use-package hideshow
   :ensure nil
-  :bind (("C-f" . #'hs-toggle-hiding)
-         ("M-f" . #'hs-toggle-hiding))
+  ;; Plain symbols (no #'): use-package only sets up autoloads for those.
+  :bind (("C-f" . hs-toggle-hiding)
+         ("M-f" . hs-toggle-hiding))
   :hook (prog-mode . hs-minor-mode))
 #+end_src
 
@@ -1037,6 +1044,8 @@ Custom mode for jupyter-notebook-like window navigation.
 (use-package window-mode
   :load-path "minor-modes"
   :demand t
+  ;; This is needed to avoid warnings when recompiling the `config.org' file.
+  :functions window-mode
   :config (window-mode 1))
 
 (global-set-key (kbd "C-0") #'other-window)
@@ -1091,8 +1100,10 @@ Highlights uncommitted changes (adds, deletes, modifications) in the fringe/gutt
   :hook ((prog-mode . diff-hl-mode)
          (org-mode . diff-hl-mode)
          (dired-mode . diff-hl-dired-mode-unless-remote))
+  ;; This is needed to avoid warnings when recompiling the `config.org' file.
+  :functions diff-hl-magit-post-refresh
   :config
-  ;; Refresh indicators cleanly when using Magit
-  (add-hook 'magit-pre-refresh-hook #'diff-hl-magit-pre-refresh)
+  ;; Refresh indicators cleanly when using Magit. (The pre-refresh hook is
+  ;; obsolete since diff-hl 1.11 and does nothing, so it's not needed.)
   (add-hook 'magit-post-refresh-hook #'diff-hl-magit-post-refresh))
 #+end_src
