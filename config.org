@@ -429,7 +429,7 @@ Flashes the cursor line whenever switching windows or scrolling long distances.
     (add-hook 'window-setup-hook #'beacon-sync-color)
     (advice-add 'load-theme :after #'beacon-sync-color))
   :custom
-  (beacon-blink-when-window-scrolls t)
+  (beacon-blink-when-window-scrolls nil)
   (beacon-blink-when-window-changes t))
 #+end_src
 
