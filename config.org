@@ -686,8 +686,6 @@ Each identifier gets a color based on a hash of its name.
 #+end_src
 
 * Programming Environments
-
-
 ** Lisp Helpers
 
 #+begin_src emacs-lisp
