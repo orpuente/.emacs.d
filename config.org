@@ -39,6 +39,7 @@
   - [[#undo-tree-undo-tree][Undo Tree (~undo-tree~)]]
   - [[#smart-parentheses-smartparens][Smart Parentheses (~smartparens~)]]
   - [[#rainbow-delimiters-rainbow-delimiters][Rainbow Delimiters (~rainbow-delimiters~)]]
+  - [[#rainbow-identifiers-rainbow-identifiers][Rainbow Identifiers (~rainbow-identifiers~)]]
   - [[#multiple-cursors-multiple-cursors][Multiple Cursors (~multiple-cursors~)]]
 - [[#programming-environments][Programming Environments]]
   - [[#lisp-helpers][Lisp Helpers]]
@@ -336,10 +337,6 @@ Highlight the all visible occurrances of the identifier under the cursor.
 ;;   :hook prog-mode
 ;;   :config
 ;;   (setq idle-highlight-idle-time 0.02))
-
-(use-package rainbow-identifiers
-  :ensure t
-  :hook prog-mode)
 #+end_src
 
 ** Prettify Symbols (~prettify-symbols~)
@@ -651,6 +648,15 @@ Colorizes matching parentheses, brackets, and braces according to their depth.
 (use-package rainbow-delimiters
   :ensure t
   :hook ((prog-mode geiser-repl-mode racket-repl-mode sly-mrepl-mode) . rainbow-delimiters-mode))
+#+end_src
+
+** Rainbow Identifiers (~rainbow-identifiers~)
+Each identifier gets a color based on a hash of its name.
+
+#+begin_src emacs-lisp
+(use-package rainbow-identifiers
+  :ensure t
+  :hook prog-mode)
 #+end_src
 
 ** Multiple Cursors (~multiple-cursors~)
