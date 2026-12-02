@@ -419,7 +419,6 @@ Disable cursor blinking.
 
 *** Beacon (~beacon~)
 Flashes the cursor line whenever switching windows or scrolling long distances.
-Uses the Omarchy neon green palette for visual harmony.
 
 #+begin_src emacs-lisp
 (use-package beacon
