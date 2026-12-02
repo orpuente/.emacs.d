@@ -654,9 +654,21 @@ Colorizes matching parentheses, brackets, and braces according to their depth.
 Each identifier gets a color based on a hash of its name.
 
 #+begin_src emacs-lisp
+(defun my/rainbow-identifiers-lightness ()
+  (if (eq (frame-parameter nil 'background-mode) 'dark) 70 45))
+
 (use-package rainbow-identifiers
   :ensure t
-  :hook prog-mode)
+  :hook prog-mode
+  :custom
+  (rainbow-identifiers-choose-face-function #'rainbow-identifiers-cie-l*a*b*-choose-face)
+  (rainbow-identifiers-cie-l*a*b*-saturation 60)
+  (rainbow-identifiers-cie-l*a*b*-lightness (my/rainbow-identifiers-lightness)))
+
+(add-hook 'enable-theme-functions
+          (lambda (_theme)
+            (setq rainbow-identifiers-cie-l*a*b*-lightness
+                  (my/rainbow-identifiers-lightness))))
 #+end_src
 
 ** Multiple Cursors (~multiple-cursors~)
