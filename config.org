@@ -131,6 +131,9 @@ Disable unnecessary UI elements and configure cursor and search scrolling behavi
 ;; Disable ring-bell.
 (setq ring-bell-function #'ignore)
 
+;; Ask questions in the minibuffer instead of OS dialog boxes.
+(setq use-dialog-box nil)
+
 ;; Editing and navigation behavior
 (delete-selection-mode 1)                        ; Replace selected text when typing
 (setq isearch-allow-scroll 'unlimited)           ; Allow scrolling during isearch
